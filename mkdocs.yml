@@ -46,6 +46,32 @@ plugins:
       redirect_maps:
         'user-guide/bagging/index.md': 'user-guide/depositing/index.md'
         'user-guide/bagging/tools.md': 'user-guide/depositing/tools.md'
+        # Google Search Console "Not found (404)" URLs (2026-12-07). Nothing links to
+        # them any more: preserv-docs used root-relative links (/workers/...) that
+        # resolved against the site root, and api.md / workers/deletion.md had bad
+        # targets; all fixed at source. These keep the URLs Google already indexed,
+        # and any copied link, landing on the real page. Each entry covers the
+        # slash and no-slash forms, since GitHub Pages 301s `x` to `x/`.
+        'workers/ingest/bucket-reader.md'                : 'preservation-services-docs/workers/ingest/bucket-reader.md'
+        'workers/ingest/cleanup.md'                      : 'preservation-services-docs/workers/ingest/cleanup.md'
+        'workers/ingest/format-identifier.md'            : 'preservation-services-docs/workers/ingest/format-identifier.md'
+        'workers/ingest/pre-fetch.md'                    : 'preservation-services-docs/workers/ingest/pre-fetch.md'
+        'workers/ingest/preservation-uploader.md'        : 'preservation-services-docs/workers/ingest/preservation-uploader.md'
+        'workers/ingest/preservation-verifier.md'        : 'preservation-services-docs/workers/ingest/preservation-verifier.md'
+        'workers/ingest/recorder.md'                     : 'preservation-services-docs/workers/ingest/recorder.md'
+        'workers/ingest/reingest-manager.md'             : 'preservation-services-docs/workers/ingest/reingest-manager.md'
+        'workers/ingest/staging-uploader.md'             : 'preservation-services-docs/workers/ingest/staging-uploader.md'
+        'workers/ingest/validator.md'                    : 'preservation-services-docs/workers/ingest/validator.md'
+        'workers/anatomy.md'                             : 'preservation-services-docs/workers/anatomy.md'
+        'workers/deletion.md'                            : 'preservation-services-docs/workers/deletion.md'
+        'workers/restoration.md'                         : 'preservation-services-docs/workers/restoration.md'
+        'workers/restoration/bag-restorer.md'            : 'preservation-services-docs/workers/restoration.md#object-restoration'
+        'workers/restoration/file-restorer.md'           : 'preservation-services-docs/workers/restoration.md#file-restoration'
+        'workers/restoration/glacier-restorer.md'        : 'preservation-services-docs/workers/restoration.md#glacier-restoration'
+        'components/redis.md'                            : 'preservation-services-docs/components/redis.md'
+        'testing.md'                                     : 'preservation-services-docs/testing.md'
+        'preservation-services-docs/workers/overview.md' : 'preservation-services-docs/overview.md'
+        'user-guide/api.md'                              : 'user-guide/registry/rest_api.md'
   - swagger-ui-tag
 
 markdown_extensions:
