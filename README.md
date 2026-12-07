@@ -93,6 +93,7 @@ The workflow clones the five sub-repos, runs `mkdocs build`, and deploys the out
 
 - GitHub Pages' **Enforce HTTPS** setting cannot be turned on for this site — GitHub can't validate a certificate for a hostname it doesn't answer for directly, and the API returns `The certificate does not exist yet`.
 - The **http → https redirect is a Cloudflare Single Redirect rule** (Rules → Redirect Rules), scoped to `http://docs.aptrust.org/*` so the rest of the aptrust.org zone is unaffected. It isn't configured anywhere in this repo, so that's where to look if http ever stops redirecting.
+- **Email Address Obfuscation is turned off for this hostname** with a Cloudflare Configuration Rule (`http.host eq "docs.aptrust.org"` → Email Obfuscation: Off). Left on, Cloudflare rewrites every `mailto:` link into a `/cdn-cgi/l/email-protection` URL, and Google reports that URL as a 404.
 
 ## Building locally
 
