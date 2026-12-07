@@ -23,7 +23,8 @@ Before editing content, check which repo actually owns it: nav sections that res
 ## Commands
 
 ```bash
-pip install -r requirements.txt
+# Python is managed with uv: `uv run --with-requirements` runs mkdocs from requirements.txt
+# without a project venv (or: pip install -r requirements.txt, then plain `mkdocs ...`)
 
 # Clone the sub-repos into repos/ (required before serve/build — repos/ is gitignored, not committed)
 git clone --depth 1 https://github.com/APTrust/preserv-docs  repos/preserv
@@ -32,11 +33,11 @@ git clone --depth 1 https://github.com/APTrust/dart-docs      repos/dart
 git clone --depth 1 https://github.com/APTrust/userguide      repos/userguide
 git clone --depth 1 https://github.com/APTrust/tdr-docs       repos/tdr
 
-mkdocs serve     # live preview at http://127.0.0.1:8000 (or via .claude/launch.json on :8123)
-mkdocs build     # write static site to ./site/
+uv run --no-project --with-requirements requirements.txt mkdocs serve   # http://127.0.0.1:8000 (.claude/launch.json uses :8123)
+uv run --no-project --with-requirements requirements.txt mkdocs build   # write static site to ./site/
 ```
 
-There is no lint/test suite. `mkdocs build` (without `--strict`) is the closest thing to a correctness check — it will still succeed with broken internal links, since `--strict` is intentionally disabled (see "Known constraints" below).
+There is no lint/test suite. `mkdocs build` (without `--strict`) is the closest thing to a correctness check — it will still succeed with broken internal links, since `--strict` is intentionally disabled (see "Known constraints" below). Broken links are only reported at **INFO** level (`contains an absolute link`, `unrecognized relative link`), so grep the build log for those after touching links; a clean build has none for `preservation-services-docs/` or `registry-docs/` pages.
 
 ## Architecture
 
@@ -51,7 +52,8 @@ There is no lint/test suite. `mkdocs build` (without `--strict`) is the closest 
 
 - **Page `<meta name="description">` comes only from per-page front matter — there is deliberately no `site_description` fallback.** Material's `base.html` prefers `page.meta.description` and falls back to `config.site_description`; setting the latter would stamp one identical boilerplate line onto every page that lacks its own, which is worse for search than letting Google generate a per-page snippet from real content. Use `description: >-` (folded **with** the strip indicator) — a bare `>` leaves a trailing newline that is emitted verbatim inside the `content="…"` attribute. Two gotchas when checking whether the tag is present: that embedded newline breaks single-line regexes, and `/api/` is reserialized by `mkdocs-swagger-ui-tag`'s BeautifulSoup post-page hook, which alphabetizes attributes (`content=` before `name=`) and self-closes void tags — so `grep '<meta name="description"'` reports a false negative on that page even when the tag is there. All five pages this repo owns carry a description; most sub-repo pages do not, and that has to be fixed in those repos.
 - **`--strict` is intentionally off** in the build workflow: `dart-docs`'s nav currently references pages that don't exist in the repo. Don't add `--strict` back without first reconciling that nav (see the comment in `build-and-deploy.yml` Step 8).
-- **Root-relative internal links** (e.g. `/workers/ingest/bucket-reader`) inside `preserv-docs` and `registry-docs` content don't resolve correctly once merged into the unified site — they need fixing in the source repos, not here.
+- **Internal links in sub-repo content must be relative `.md` links** (`workers/ingest/validator.md`, `../../components/redis.md#querying-redis`), never root-relative (`/workers/ingest/validator`) or bare directory paths (`security`, `testing/#…`). A root-relative link resolves against the site root once merged under `/<prefix>/` and 404s; a bare path resolves against the page's own directory URL. Both kinds were the source of the 404s in Google Search Console (fixed 2026-12 in `preserv-docs` and `registry-docs`, about 50 links). `.md` links work in both the merged site and each sub-repo's standalone build, and MkDocs reports them if they break. Pages owned by this repo can keep root-absolute URLs to other tabs (`/user-guide/…`), as `index.md` does, because this repo's pages are served from the site root.
+- **Cloudflare Email Address Obfuscation rewrites `mailto:` links** to `/cdn-cgi/l/email-protection#…` for some user agents. That URL 404s when fetched directly and shows up in Search Console as "Not found (404)". The fix is a Cloudflare Configuration Rule turning Email Obfuscation off for `docs.aptrust.org` only, the same per-host approach as the redirect rule below. Nothing in this repo controls it.
 - **The http→https redirect lives in Cloudflare, not in this repo — and GitHub's "Enforce HTTPS" can never be turned on here.** `gh api repos/APTrust/aptrust-docs/pages` reports `"https_enforced": false`, and `PUT`ting `https_enforced=true` fails with `The certificate does not exist yet` (404). The hostname is **proxied through Cloudflare** — `dig docs.aptrust.org` returns Cloudflare IPs (172.67.x / 104.21.x), TLS is terminated with a Google Trust Services cert for `CN=aptrust.org`, and the origin response still carries `x-github-request-id`. GitHub can't complete its own ACME challenge behind that proxy, so it will never provision the cert `https_enforced` requires; don't waste time retrying that API call. (The four sub-repos are *not* proxied and do have `https_enforced: true`, which is why they differ.) Until 2026-08-24 this meant `http://docs.aptrust.org/` served **200**, giving all ~169 pages a crawlable `http://` twin that canonicalised to the https URL. Resolved with a Cloudflare **Single Redirect** rule, scoped to this one hostname rather than the zone-wide *Always Use HTTPS* toggle, so the rest of the aptrust.org zone is untouched:
   - match (wildcard): `http://docs.aptrust.org/*` → target `https://docs.aptrust.org/${1}`, **301**, *Preserve query string* **on** (it defaults to off, which silently drops `?h=` search-highlight params)
   - verified: every path maps 1:1, one hop, `?h=` survives, https requests don't re-fire the rule, and `aptrust.org`/`www.aptrust.org` behave exactly as before

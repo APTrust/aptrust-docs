@@ -97,7 +97,7 @@ The workflow clones the five sub-repos, runs `mkdocs build`, and deploys the out
 ## Building locally
 
 ```bash
-pip install -r requirements.txt
+# Python deps are run through uv (https://docs.astral.sh/uv/); `pip install -r requirements.txt` also works
 
 # Clone the sub-repos into repos/ (gitignored — these clones never show up in git status)
 git clone --depth 1 https://github.com/APTrust/preserv-docs  repos/preserv
@@ -106,8 +106,8 @@ git clone --depth 1 https://github.com/APTrust/dart-docs      repos/dart
 git clone --depth 1 https://github.com/APTrust/userguide      repos/userguide
 git clone --depth 1 https://github.com/APTrust/tdr-docs       repos/tdr
 
-mkdocs serve     # live preview at http://127.0.0.1:8000
-mkdocs build     # write static site to ./site/
+uv run --no-project --with-requirements requirements.txt mkdocs serve   # live preview at http://127.0.0.1:8000
+uv run --no-project --with-requirements requirements.txt mkdocs build   # write static site to ./site/
 ```
 
 Note: `mkdocs serve` does **not** watch `overrides/`. If you edit a template

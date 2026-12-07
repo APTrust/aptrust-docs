@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "aptrust-docs",
-      "runtimeExecutable": "mkdocs",
-      "runtimeArgs": ["serve", "--dev-addr", "127.0.0.1:8123"],
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--no-project", "--with-requirements", "requirements.txt", "mkdocs", "serve", "--dev-addr", "127.0.0.1:8123"],
       "port": 8123
     }
   ]
